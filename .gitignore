@@ -3,4 +3,4 @@ creditcardfraud.zip
 __pycache__/
 env/
 .ipynb_checkpoints/
-.git
+.env
