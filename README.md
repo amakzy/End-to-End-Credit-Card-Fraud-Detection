@@ -24,7 +24,7 @@ The application provides two primary modes of operation:
    * Includes a **1-click "Run Demo on Built-in Sample CSV"** button and a **"Download Sample CSV (`sample_transactions.csv`)"** button.
    * Outputs predictions, labels, and fraud probabilities with fraudulent rows highlighted.
 
-## How to Test (Reviewer Guide)
+## How to Test
 
 You can test the live app directly without external files:
 
