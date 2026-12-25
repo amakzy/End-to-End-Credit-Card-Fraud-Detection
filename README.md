@@ -2,68 +2,68 @@
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://end-to-end-credit-card-fraud-detectiongit-bsdzhd84kzbzpbzrkb4p.streamlit.app/)
 
-This repository contains the frontend component of a complete, end-to-end machine learning system for detecting credit card fraud. This user interface is built with Streamlit and serves as the interactive portal to a powerful XGBoost model hosted via a separate backend API.
+This repository contains the frontend component of a complete, end-to-end machine learning system for detecting credit card fraud. Built with Streamlit, this user interface serves as the interactive portal to an XGBoost model (trained with SMOTE and selected via AUPRC) hosted via a separate FastAPI backend API.
 
 **Live Application Link:** [https://end-to-end-credit-card-fraud-detectiongit-bsdzhd84kzbzpbzrkb4p.streamlit.app/](https://end-to-end-credit-card-fraud-detectiongit-bsdzhd84kzbzpbzrkb4p.streamlit.app/)
 
 ## Project Overview
 
-The goal of this project is to provide a functional and intuitive tool for fraud detection. The system is architected with a decoupled frontend and backend, which is a modern standard for building scalable web applications. This Streamlit application handles all user interactions and communicates with a remote FastAPI backend to perform the actual machine learning inference.
+The goal of this project is to provide a functional and intuitive tool for real-time and batch fraud detection under extreme class imbalance (0.167% fraud). The system uses a decoupled client-server architecture: this Streamlit frontend handles user interaction and visualization while communicating with a containerized FastAPI backend on Hugging Face Spaces for machine learning inference.
 
 ## Features
 
 The application provides two primary modes of operation:
 
-1.  **Manual Entry:** A form-based interface for submitting the details of a single transaction. The app sends this data to the backend and displays the prediction (Normal or Fraudulent) in real-time.
+1. **Manual Entry (Single Transaction):**
+   * An interactive form for testing a single transaction (`Time`, `V1`–`V28`, `Amount`).
+   * Includes **1-click sample preset buttons** (*Load Sample Normal Transaction* and *Load Sample Fraud Transaction*) so reviewers can test immediately without manually typing 30 features.
+   * Returns the real-time classification (`Normal` or `Fraudulent`) and fraud probability.
 
-2.  **Batch CSV Upload:** An efficient tool for analyzing large datasets. Users can upload a CSV file containing multiple transactions. The application sends the entire file to an optimized batch-processing endpoint on the backend, which returns predictions for all rows. This method is significantly faster than processing transactions one by one.
+2. **Batch CSV Upload:**
+   * Allows scanning multiple transactions at once via the backend's vectorized `/predict_batch` endpoint.
+   * Includes a **1-click "Run Demo on Built-in Sample CSV"** button and a **"Download Sample CSV (`sample_transactions.csv`)"** button.
+   * Outputs predictions, labels, and fraud probabilities with fraudulent rows highlighted.
+
+## How to Test (Reviewer Guide)
+
+You can test the live app directly without external files:
+
+* **Single Transaction:** Open the **Manual Entry** tab, click **Load Sample Normal Transaction** or **Load Sample Fraud Transaction**, and click **Run Detection**.
+* **Batch Prediction:** Open the **Batch CSV Upload** tab and click **Run Demo on Built-in Sample CSV (5 Rows)** (or download `sample_transactions.csv` and upload it).
+  * `sample_transactions.csv` contains 5 real transactions from the Kaggle Credit Card Fraud dataset: **Rows 1–3 are Normal (`0`)** and **Rows 4–5 are Fraudulent (`1`)**.
+* *(Note: If the free Hugging Face backend was asleep, click **Check Backend API Status** in the sidebar or wait 15–20 seconds and retry.)*
 
 ## System Architecture
 
-This project demonstrates a classic client-server architecture.
-
-*   **Frontend (This Repository):**
-    *   **Framework:** Built with **Streamlit**, a Python library that enables rapid development of data-centric web applications.
-    *   **Function:** Responsible for rendering the user interface, capturing user input, and communicating with the backend via HTTP requests.
-    *   **Deployment:** Hosted on **Streamlit Community Cloud**, which integrates directly with this GitHub repository for continuous deployment.
-
-*   **Backend (Separate Service):**
-    *   **Framework:** A high-performance API built with **FastAPI**.
-    *   **Function:** Hosts the trained XGBoost model and pre-processing scaler. It exposes secure endpoints that receive data from the frontend, perform inference, and return the prediction results.
-    *   **Deployment:** The backend is containerized with Docker and deployed on **Hugging Face Spaces**.
-    *   **Backend Link:** [https://huggingface.co/spaces/Amakxy/credit_card_fraud_detection_api](https://huggingface.co/spaces/Amakxy/credit_card_fraud_detection_api)
+* **Frontend (This Repository):**
+  * **Framework:** Streamlit
+  * **Deployment:** Streamlit Community Cloud
+* **Backend (Separate Service):**
+  * **Framework:** FastAPI (v1.1.0 with vectorized batch inference)
+  * **Source Code:** [Backend GitHub Repository](https://github.com/amakzy/End-to-End-Credit-Card-Fraud-Detection-Backend)
+  * **Live API Space:** [https://huggingface.co/spaces/Amakxy/credit_card_fraud_detection_api](https://huggingface.co/spaces/Amakxy/credit_card_fraud_detection_api)
 
 ## Local Setup and Execution
 
-To run this Streamlit application on your local machine, follow these steps:
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/amakzy/End-to-End-Credit-Card-Fraud-Detection.git
+   cd End-to-End-Credit-Card-Fraud-Detection
+   ```
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/amakzy/End-to-End-Credit-Card-Fraud-Detection.git
-    cd End-to-End-Credit-Card-Fraud-Detection
-    ```
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
+   ```
 
-2.  **Create and activate a virtual environment:**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-3.  **Install the required dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Set up the API connection:**
-    The application needs to know the URL of the backend API. Create a file `.streamlit/secrets.toml` and add the following content to it:
-    ```toml
-    # .streamlit/secrets.toml
-    API_URL = "https://amakxy-credit-card-fraud-detection-api.hf.space"
-    ```
-
-5.  **Run the Streamlit application:**
-    ```bash
-    streamlit run app.py
-    ```
-
-The application will now be running and accessible in your web browser.
+4. **Run the Streamlit application:**
+   ```bash
+   streamlit run app.py
+   ```
+   *(The app connects directly to the hosted FastAPI backend on Hugging Face Spaces.)*
