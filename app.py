@@ -63,7 +63,7 @@ with st.sidebar:
     st.markdown("[Backend GitHub](https://github.com/amakzy/End-to-End-Credit-Card-Fraud-Detection-Backend)")
     st.markdown("[Hugging Face API Space](https://huggingface.co/spaces/Amakxy/credit_card_fraud_detection_api)")
 
-with st.expander("How to Test This App (Reviewer Guide)", expanded=True):
+with st.expander("How to Test This App", expanded=True):
     st.markdown("""
     **Option 1 — Single Transaction (Manual Entry tab):**
     1. Click **Load Sample Normal Transaction** or **Load Sample Fraud Transaction** to auto-fill all 30 features (`Time`, `V1`–`V28`, `Amount`).
